@@ -19,3 +19,9 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: docker build --tag chadashot:verify .
+
+  freshrss-staging:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --file freshrss/Dockerfile --tag chadashot-freshrss:verify .

@@ -1,0 +1,8 @@
+{
+  "name": "Chadashot",
+  "author": "Chadashot contributors",
+  "description": "Green accents, a compact feed list, and serif article text.",
+  "version": "1.0.0",
+  "files": ["_frss.css", "origine.css", "chadashot.css"],
+  "theme-color": {"light": "#ffffff", "dark": "#171c19"}
+}
