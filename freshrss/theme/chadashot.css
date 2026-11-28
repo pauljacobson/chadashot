@@ -124,13 +124,10 @@ html, body {
 }
 
 .chadashot-mark {
-  display: inline-grid;
-  place-items: center;
+  display: block;
   width: 28px;
   height: 28px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-radius: 8px 8px 8px 3px;
+  object-fit: contain;
 }
 
 .header > .item.search {
@@ -316,6 +313,16 @@ html, body {
 .chadashot-font-options input {
   margin: 0;
   accent-color: var(--accent);
+}
+
+.chadashot-appearance-status {
+  margin: 9px 0 0;
+  color: var(--muted-ink);
+  font-size: .8125rem;
+}
+
+.chadashot-appearance-status:empty {
+  margin: 0;
 }
 
 @supports not selector(:popover-open) {

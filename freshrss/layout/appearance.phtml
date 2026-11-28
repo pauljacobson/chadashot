@@ -2,7 +2,8 @@
 	<span class="chadashot-appearance-icon" aria-hidden="true">Aa</span>
 	<span class="chadashot-appearance-label">Appearance</span>
 </button>
-<section id="chadashot-appearance" popover aria-label="Appearance settings">
+<section id="chadashot-appearance" popover aria-label="Appearance settings"
+	data-endpoint="<?= _url('chadashotAppearance', 'index', 'ajax', 1) ?>" data-csrf="<?= FreshRSS_Auth::csrfToken() ?>">
 	<fieldset>
 		<legend>Accent color</legend>
 		<div class="chadashot-swatches">
@@ -24,4 +25,5 @@
 			<label><input type="radio" name="chadashot-font" value="sans" /> Sans serif</label>
 		</div>
 	</fieldset>
+	<p class="chadashot-appearance-status" role="status"></p>
 </section>

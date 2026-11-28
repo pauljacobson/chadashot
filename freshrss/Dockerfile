@@ -37,6 +37,9 @@ COPY --from=extension-bundle --chown=root:www-data /extension-bundle/ extensions
 COPY freshrss/theme/ p/themes/chadashot/
 COPY freshrss/layout/appearance.phtml app/layout/chadashot-appearance.phtml
 COPY freshrss/layout/assets.phtml app/layout/chadashot-assets.phtml
+COPY freshrss/layout/brand.phtml app/layout/chadashot-brand.phtml
+COPY freshrss/appearance/ChadashotAppearance.php app/Models/ChadashotAppearance.php
+COPY freshrss/appearance/chadashotAppearanceController.php app/Controllers/chadashotAppearanceController.php
 COPY public/favicon-32.png p/themes/chadashot/favicon.png
 COPY public/apple-touch-icon.png p/themes/chadashot/apple-touch-icon.png
 COPY public/icon-512.png p/themes/chadashot/icon.png
@@ -67,6 +70,9 @@ RUN a2enconf -q chadashot-oidc \
         -e 's|/themes/icons/favicon.svg|/themes/chadashot/favicon.png|' \
         -e '/themes\/icons\/favicon-256.png/d' \
         -e 's|/themes/icons/apple-touch-icon.png|/themes/chadashot/apple-touch-icon.png|' app/layout/layout.phtml \
-    && sed -i '/<nav class="item configure">/a\        <?php if (FreshRSS_Context::userConf()->theme === "chadashot") { require __DIR__ . "/chadashot-appearance.phtml"; } ?>' app/layout/header.phtml
+    && sed -i \
+        -e "s|if (FreshRSS_Context::systemConf()->logo_html == '') { ?>|if (FreshRSS_Context::userConf()->theme === 'chadashot') { require __DIR__ . '/chadashot-brand.phtml'; } elseif (FreshRSS_Context::systemConf()->logo_html === '') { ?>|" \
+        -e '/<nav class="item configure">/a\        <?php if (FreshRSS_Context::userConf()->theme === "chadashot") { require __DIR__ . "/chadashot-appearance.phtml"; } ?>' app/layout/header.phtml \
+    && sed -i '/<template id="dynamic_favicon_base">/,/<\/template>/d' app/layout/aside_feed.phtml
 
 ENTRYPOINT ["/usr/local/bin/chadashot-start"]

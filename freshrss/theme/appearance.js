@@ -1,18 +1,25 @@
 (() => {
   const root = document.documentElement;
-  const storageKey = 'chadashot.appearance';
-  const defaultAccent = '#78acff';
+  const legacyKey = 'chadashot.appearance';
+  const defaults = { accent: '#78acff', font: 'serif' };
   const colorPattern = /^#[0-9a-f]{6}$/i;
-  let accent = defaultAccent;
-  let font = 'serif';
+  const accountSettings = document.querySelector('meta[name="chadashot-appearance"]');
+  const account = accountSettings ? JSON.parse(accountSettings.content) : null;
+  let legacy = null;
 
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (typeof saved?.accent === 'string' && colorPattern.test(saved.accent)) accent = saved.accent.toLowerCase();
-    if (saved?.font === 'sans') font = 'sans';
-  } catch {
-    // The controls still work when browser storage is unavailable.
+  if (accountSettings && !account) {
+    try {
+      const previous = JSON.parse(localStorage.getItem(legacyKey));
+      const accent = typeof previous?.accent === 'string' && colorPattern.test(previous.accent)
+        ? previous.accent.toLowerCase() : defaults.accent;
+      const font = previous?.font === 'sans' ? 'sans' : defaults.font;
+      if (accent !== defaults.accent || font !== defaults.font) legacy = { accent, font };
+    } catch {
+      // Account settings work even if browser storage is unavailable.
+    }
   }
+  let saved = account ?? defaults;
+  let { accent, font } = legacy ?? saved;
 
   function rgb(hex) {
     return [1, 3, 5].map(index => parseInt(hex.slice(index, index + 2), 16));
@@ -47,7 +54,7 @@
   }
 
   function applyAccent() {
-    if (accent === defaultAccent) {
+    if (accent === defaults.accent) {
       root.style.removeProperty('--chadashot-accent-light');
       root.style.removeProperty('--chadashot-accent-dark');
       return;
@@ -61,11 +68,11 @@
     root.dataset.chadashotArticleFont = font;
   }
 
-  function savePreferences() {
+  function clearLegacyPreferences() {
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ accent, font }));
+      localStorage.removeItem(legacyKey);
     } catch {
-      // Keep the active choices for this page.
+      // The account remains the source of truth.
     }
   }
 
@@ -79,6 +86,11 @@
     const swatches = panel.querySelectorAll('input[name="chadashot-accent"]');
     const fonts = panel.querySelectorAll('input[name="chadashot-font"]');
     const picker = panel.querySelector('#chadashot-custom-color');
+    const status = panel.querySelector('.chadashot-appearance-status');
+    const fieldsets = panel.querySelectorAll('fieldset');
+    let saving = false;
+    let refreshing = false;
+    let version = 0;
 
     function syncAccentControls() {
       picker.value = accent;
@@ -92,15 +104,83 @@
       syncAccentControls();
     }
 
+    function restorePreferences() {
+      chooseAccent(saved.accent);
+      font = saved.font;
+      applyFont();
+      for (const option of fonts) option.checked = option.value === font;
+    }
+
+    async function requestPreferences(changes) {
+      const response = await fetch(panel.dataset.endpoint, {
+        method: changes ? 'POST' : 'GET',
+        body: changes ? new URLSearchParams({ ...changes, _csrf: panel.dataset.csrf }) : undefined,
+        credentials: 'same-origin',
+        keepalive: !!changes,
+        redirect: 'error',
+        cache: 'no-store',
+        signal: AbortSignal.timeout?.(12000),
+        headers: { Accept: 'application/json' },
+      });
+      if (!response.ok) throw new Error('Appearance request failed');
+      return response.json();
+    }
+
+    async function savePreferences(changes) {
+      if (saving) return;
+      saving = true;
+      version++;
+      const focused = document.activeElement;
+      for (const fieldset of fieldsets) fieldset.disabled = true;
+      status.textContent = 'Saving to your account…';
+      try {
+        const result = await requestPreferences(changes);
+        if (!result) throw new Error('Appearance save returned no settings');
+        saved = result;
+        clearLegacyPreferences();
+        status.textContent = 'Saved to your account.';
+      } catch {
+        status.textContent = 'Could not save appearance. Refresh and try again.';
+      } finally {
+        restorePreferences();
+        for (const fieldset of fieldsets) fieldset.disabled = false;
+        if (panel.matches(':popover-open') && panel.contains(focused) && document.activeElement === document.body) {
+          focused.focus({ preventScroll: true });
+        }
+        saving = false;
+      }
+    }
+
+    async function refreshPreferences() {
+      if (saving || refreshing || accent !== saved.accent) return;
+      const startedAt = version;
+      refreshing = true;
+      try {
+        const result = await requestPreferences();
+        if (version !== startedAt || accent !== saved.accent) return;
+        saved = result ?? defaults;
+        if (result) clearLegacyPreferences();
+        restorePreferences();
+        status.textContent = '';
+      } catch {
+        status.textContent = 'Could not check account appearance.';
+      } finally {
+        refreshing = false;
+      }
+    }
+
     syncAccentControls();
     for (const option of fonts) option.checked = option.value === font;
+    if (account) clearLegacyPreferences();
+    if (legacy) savePreferences({ ...legacy, initialize: '1' });
+
     picker.addEventListener('input', () => chooseAccent(picker.value));
-    picker.addEventListener('change', savePreferences);
+    picker.addEventListener('change', () => savePreferences({ accent }));
 
     for (const swatch of swatches) {
       swatch.addEventListener('change', () => {
         chooseAccent(swatch.value);
-        savePreferences();
+        savePreferences({ accent });
       });
     }
 
@@ -108,13 +188,23 @@
       option.addEventListener('change', () => {
         font = option.value;
         applyFont();
-        savePreferences();
+        savePreferences({ font });
       });
     }
 
     panel.querySelector('.chadashot-accent-reset').addEventListener('click', () => {
-      chooseAccent(defaultAccent);
-      savePreferences();
+      chooseAccent(defaults.accent);
+      savePreferences({ accent });
+    });
+
+    panel.addEventListener('toggle', event => {
+      if (event.newState === 'open') refreshPreferences();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) refreshPreferences();
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) refreshPreferences();
     });
   });
 })();
