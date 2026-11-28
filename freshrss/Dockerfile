@@ -42,10 +42,13 @@ COPY public/icon-maskable-512.png p/themes/chadashot/icon-maskable.png
 COPY public/favicon.ico p/favicon.ico
 COPY freshrss/manifest.json p/themes/manifest.json
 COPY freshrss/config.custom.php /usr/local/share/chadashot/config.custom.php
+COPY freshrss/configure-auth.php cli/chadashot-configure-auth.php
+COPY freshrss/oidc.conf /etc/apache2/conf-available/chadashot-oidc.conf
 COPY --chmod=755 freshrss/start.sh /usr/local/bin/chadashot-start
 
 # Use FreshRSS's own Origine styles for controls, mobile layout, and RTL.
-RUN ln -s ../Origine/origine.css p/themes/chadashot/origine.css \
+RUN a2enconf -q chadashot-oidc \
+    && ln -s ../Origine/origine.css p/themes/chadashot/origine.css \
     && ln -s ../Origine/origine.rtl.css p/themes/chadashot/origine.rtl.css \
     && ln -s chadashot.css p/themes/chadashot/chadashot.rtl.css \
     && sed -i \

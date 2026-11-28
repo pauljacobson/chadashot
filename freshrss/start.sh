@@ -41,9 +41,31 @@ unset CHADASHOT_ADMIN_PASSWORD FRESHRSS_INSTALL FRESHRSS_USER
 # Keep Debian's default site from taking precedence over FreshRSS on Railway.
 a2dissite -q 000-default
 
+case "${OIDC_ENABLED:-}" in
+    1)
+        : "${OIDC_PROVIDER_METADATA_URL:?Set the OIDC provider discovery URL.}"
+        : "${OIDC_CLIENT_ID:?Set the OIDC client ID.}"
+        : "${OIDC_CLIENT_SECRET:?Set the OIDC client secret.}"
+        : "${OIDC_CLIENT_CRYPTO_KEY:?Set the OIDC session encryption key.}"
+        export OIDC_SCOPES="${OIDC_SCOPES:-openid profile email}"
+        export OIDC_X_FORWARDED_HEADERS="${OIDC_X_FORWARDED_HEADERS:-X-Forwarded-Proto X-Forwarded-Host X-Forwarded-Port}"
+        ;;
+    0|'') ;;
+    *) fail 'OIDC_ENABLED must be 0 or 1.' ;;
+esac
+
 exec ./Docker/entrypoint.sh sh -c '
     set -e
-    [ -z "$CRON_MIN" ] || cron
     . /etc/apache2/envvars
-    exec apache2 -D FOREGROUND
+    auth_mode=""
+    case "${OIDC_ENABLED:-}" in
+        1) set -- -D OIDC_ENABLED; auth_mode=http_auth ;;
+        0) auth_mode=form ;;
+    esac
+    apache2 -t "$@"
+    if [ -n "$auth_mode" ]; then
+        runuser -u www-data -- php cli/chadashot-configure-auth.php "$auth_mode"
+    fi
+    [ -z "$CRON_MIN" ] || cron
+    exec apache2 -D FOREGROUND "$@"
 '
