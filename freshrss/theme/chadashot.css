@@ -163,6 +163,43 @@ html, body {
   margin-inline: 10px;
 }
 
+.chadashot-sidebar-resizer {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  inset-inline-end: -6px;
+  inline-size: 12px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.chadashot-sidebar-resizer::before {
+  position: absolute;
+  inset-block-start: min(50%, 32vh);
+  inset-inline: 0;
+  inline-size: 4px;
+  block-size: 40px;
+  margin-inline: auto;
+  transform: translateY(-50%);
+  border-radius: 4px;
+  background: var(--muted-ink);
+  content: "";
+}
+
+.chadashot-sidebar-resizer:is(:hover, :focus-visible, .dragging)::before {
+  background: var(--accent);
+}
+
+.chadashot-sidebar-resizer:focus-visible::before {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.chadashot-resizing-sidebar {
+  cursor: col-resize;
+  user-select: none;
+}
+
 .aside_feed .configure-feeds {
   display: flex;
   margin-inline: 10px;
@@ -385,7 +422,11 @@ body.formLogin {
   min-height: 44px;
 }
 
-@media (min-width: 841px) {
+@media (width > 840px) {
+  .aside.aside_feed:has(> .chadashot-sidebar-resizer) {
+    position: relative;
+  }
+
   .header > .item.title {
     width: var(--width-aside);
   }
@@ -452,6 +493,28 @@ body.formLogin {
 }
 
 @media (max-width: 840px) {
+  .chadashot-sidebar-resizer {
+    inset-block: 40% auto;
+    inset-inline-end: 0;
+    inline-size: 24px;
+    block-size: 96px;
+    transform: translateY(-50%);
+    border-radius: 8px;
+    background: var(--muted-surface);
+  }
+
+  .aside_feed:not(.visible) > .chadashot-sidebar-resizer {
+    visibility: hidden;
+  }
+
+  .aside.aside_feed:has(> .chadashot-sidebar-resizer) .tree {
+    margin-inline-end: 24px;
+  }
+
+  .chadashot-resizing-sidebar .aside.aside_feed {
+    transition: none;
+  }
+
   .header > .item.title a {
     padding-inline: 0;
   }
@@ -470,5 +533,11 @@ body.formLogin {
     grid-template-areas:
       "website website manage-read manage-bookmark manage-share manage-labels reading-time link"
       "thumbnail content content content content content content content";
+  }
+}
+
+@media print {
+  .chadashot-sidebar-resizer {
+    display: none;
   }
 }

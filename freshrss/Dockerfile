@@ -60,6 +60,7 @@ RUN a2enconf -q chadashot-oidc \
         -e "s/'topline_thumbnail' => 'none'/'topline_thumbnail' => 'landscape'/" \
         -e "s/'topline_summary' => false/'topline_summary' => true/" config-user.default.php \
     && sed -i \
+        -e '/FreshRSS_View::headScript()/i\        <?php if (FreshRSS_Context::userConf()->theme === "chadashot") { FreshRSS_View::appendScript(Minz_Url::display("/themes/chadashot/sidebar.js?" . filemtime(PUBLIC_PATH . "/themes/chadashot/sidebar.js")), async: false); } ?>' \
         -e '/\/themes\/icons\/favicon.svg/s|type="image/svg+xml"|type="image/png" sizes="32x32"|' \
         -e 's|/themes/icons/favicon.svg|/themes/chadashot/favicon.png|' \
         -e '/themes\/icons\/favicon-256.png/d' \
