@@ -1,0 +1,27 @@
+<button type="button" class="btn chadashot-appearance-button" popovertarget="chadashot-appearance" aria-label="Appearance">
+	<span class="chadashot-appearance-icon" aria-hidden="true">Aa</span>
+	<span class="chadashot-appearance-label">Appearance</span>
+</button>
+<section id="chadashot-appearance" popover aria-label="Appearance settings">
+	<fieldset>
+		<legend>Accent color</legend>
+		<div class="chadashot-swatches">
+			<input type="radio" name="chadashot-accent" value="#78acff" data-swatch="blue" aria-label="Blue" title="Blue" checked />
+			<input type="radio" name="chadashot-accent" value="#b0aaff" data-swatch="indigo" aria-label="Indigo" title="Indigo" />
+			<input type="radio" name="chadashot-accent" value="#efad75" data-swatch="amber" aria-label="Amber" title="Amber" />
+			<input type="radio" name="chadashot-accent" value="#78c7a4" data-swatch="green" aria-label="Green" title="Green" />
+			<input type="radio" name="chadashot-accent" value="#efa6c1" data-swatch="rose" aria-label="Rose" title="Rose" />
+		</div>
+		<div class="chadashot-custom-accent">
+			<label><input type="color" id="chadashot-custom-color" value="#78acff" /> Custom color</label>
+			<button type="button" class="chadashot-accent-reset">Reset accent</button>
+		</div>
+	</fieldset>
+	<fieldset>
+		<legend>Article font</legend>
+		<div class="chadashot-font-options">
+			<label><input type="radio" name="chadashot-font" value="serif" checked /> Serif</label>
+			<label><input type="radio" name="chadashot-font" value="sans" /> Sans serif</label>
+		</div>
+	</fieldset>
+</section>

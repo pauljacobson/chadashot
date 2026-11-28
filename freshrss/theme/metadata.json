@@ -1,8 +1,8 @@
 {
   "name": "Chadashot",
   "author": "Chadashot contributors",
-  "description": "Green accents, a compact feed list, and serif article text.",
-  "version": "1.0.0",
+  "description": "Graphite Blue with adjustable accents and article fonts.",
+  "version": "1.1.0",
   "files": ["_frss.css", "origine.css", "chadashot.css"],
-  "theme-color": {"light": "#ffffff", "dark": "#171c19"}
+  "theme-color": {"light": "#ffffff", "dark": "#242426"}
 }

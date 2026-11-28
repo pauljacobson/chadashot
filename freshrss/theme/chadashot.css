@@ -1,20 +1,25 @@
 /* Map Chadashot's palette onto FreshRSS's native layout and components. */
 :root.theme_chadashot {
   color-scheme: light;
-  --page: #f6f8f5;
+  --page: #f8f8f9;
   --surface: #fff;
-  --muted-surface: #f0f3ef;
-  --active-surface: #e7eee9;
-  --ink: #18201c;
-  --muted-ink: #56645c;
-  --line: #dce2dd;
-  --strong-line: #cbd3ce;
-  --accent: #39735d;
-  --accent-hover: #285b48;
+  --muted-surface: #eef0f3;
+  --chrome: #fff;
+  --article-surface: #fff;
+  --active-surface: color-mix(in srgb, var(--accent) 9%, var(--muted-surface));
+  --selection: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --ink: #20242c;
+  --muted-ink: #505966;
+  --line: #dce0e6;
+  --strong-line: #c7ccd5;
+  --accent: var(--chadashot-accent-light, #285eaa);
+  --accent-hover: color-mix(in srgb, var(--accent), var(--ink) 15%);
   --accent-ink: #fff;
   --star: #805500;
 
-  --reading-font: Georgia, "Noto Serif Hebrew", "Times New Roman", serif;
+  --ui-font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif-font: Georgia, "Noto Serif Hebrew", "Times New Roman", serif;
+  --reading-font: var(--serif-font);
   --width-aside: 220px;
   --frss-background-color: var(--surface);
   --frss-background-color-middle: var(--muted-surface);
@@ -61,18 +66,20 @@
 @media (prefers-color-scheme: dark) {
   :root.theme_chadashot.darkMode_auto {
     color-scheme: dark;
-    --page: #111513;
-    --surface: #171c19;
-    --muted-surface: #141917;
-    --active-surface: #222c26;
-    --ink: #e7ece9;
-    --muted-ink: #9da9a2;
-    --line: #303a34;
-    --strong-line: #424d46;
-    --accent: #78c7a4;
-    --accent-hover: #9bd6bd;
-    --accent-ink: #171c19;
-    --star: #e6b75b;
+    --page: #171719;
+    --surface: #1d1d1f;
+    --muted-surface: #262628;
+    --chrome: #242426;
+    --article-surface: #202022;
+    --active-surface: color-mix(in srgb, var(--accent) 14%, var(--muted-surface));
+    --selection: color-mix(in srgb, var(--accent) 22%, var(--surface));
+    --ink: #eeeef0;
+    --muted-ink: #aaabb2;
+    --line: #38383d;
+    --strong-line: #4a4b53;
+    --accent: var(--chadashot-accent-dark, #78acff);
+    --accent-ink: #171719;
+    --star: #f1c76d;
   }
 
   :root.theme_chadashot.darkMode_auto :is(.header, .nav_menu) .icon {
@@ -80,10 +87,14 @@
   }
 }
 
+:root.theme_chadashot[data-chadashot-article-font="sans"] {
+  --reading-font: var(--ui-font);
+}
+
 html, body {
   background: var(--page);
   color: var(--ink);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--ui-font);
 }
 
 :where(a, button, input, textarea, select):focus-visible {
@@ -94,7 +105,7 @@ html, body {
 :root.theme_chadashot .header {
   position: relative;
   z-index: 2;
-  background: var(--surface);
+  background: var(--chrome);
 }
 
 .header > .item.title {
@@ -132,6 +143,183 @@ html, body {
   border-color: var(--line);
   border-start-start-radius: 9px;
   border-end-start-radius: 9px;
+}
+
+.header > .item.configure:has(.chadashot-appearance-button) {
+  width: 10.5rem;
+  white-space: nowrap;
+}
+
+.header .chadashot-appearance-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 36px;
+  margin-inline-end: .25rem;
+  padding: .25rem .55rem;
+  background: var(--chrome);
+  border-color: var(--line);
+  color: var(--ink);
+  font-size: .8125rem;
+  vertical-align: middle;
+}
+
+.header .chadashot-appearance-button:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  background: var(--active-surface);
+}
+
+.chadashot-appearance-icon {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+#chadashot-appearance {
+  display: none;
+  position: fixed;
+  inset-block: 3.6rem auto;
+  inset-inline: auto 1rem;
+  box-sizing: border-box;
+  width: min(310px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 4.6rem);
+  margin: 0;
+  padding: 15px;
+  overflow: auto;
+  text-align: start;
+  white-space: normal;
+  border: 1px solid var(--strong-line);
+  border-radius: 12px;
+  background: var(--chrome);
+  color: var(--ink);
+  box-shadow: 0 16px 38px rgb(0 0 0 / .25);
+}
+
+#chadashot-appearance:popover-open {
+  display: block;
+}
+
+#chadashot-appearance fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#chadashot-appearance fieldset + fieldset {
+  margin-block-start: 14px;
+}
+
+#chadashot-appearance legend {
+  width: auto;
+  margin: 0 0 9px;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+.chadashot-swatches,
+.chadashot-font-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#chadashot-appearance .chadashot-swatches input {
+  appearance: none;
+  box-sizing: border-box;
+  min-width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--swatch) padding-box;
+  cursor: pointer;
+}
+
+#chadashot-appearance .chadashot-swatches input:checked {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--chrome);
+}
+
+@media (forced-colors: active) {
+  #chadashot-appearance .chadashot-swatches input {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+  }
+
+  #chadashot-appearance .chadashot-swatches input:checked {
+    border-color: Highlight;
+  }
+}
+
+.chadashot-swatches [data-swatch="blue"] { --swatch: #78acff; }
+.chadashot-swatches [data-swatch="indigo"] { --swatch: #b0aaff; }
+.chadashot-swatches [data-swatch="amber"] { --swatch: #efad75; }
+.chadashot-swatches [data-swatch="green"] { --swatch: #78c7a4; }
+.chadashot-swatches [data-swatch="rose"] { --swatch: #efa6c1; }
+
+.chadashot-custom-accent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-start: 10px;
+}
+
+#chadashot-appearance :is(.chadashot-custom-accent, .chadashot-font-options) label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink);
+  font-size: .8125rem;
+  cursor: pointer;
+}
+
+#chadashot-custom-color {
+  box-sizing: border-box;
+  width: 35px;
+  height: 32px;
+  padding: 3px;
+  border: 1px solid var(--strong-line);
+  border-radius: 5px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.chadashot-accent-reset {
+  padding: 5px 0;
+  border: 0;
+  color: var(--accent);
+  background: transparent;
+  font: inherit;
+  font-size: .8125rem;
+  cursor: pointer;
+}
+
+.chadashot-font-options label {
+  min-height: 36px;
+  padding-inline: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.chadashot-font-options label:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--active-surface);
+}
+
+.chadashot-font-options input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+@supports not selector(:popover-open) {
+  .header .chadashot-appearance-button { display: none; }
 }
 
 .btn, input, select, textarea {
@@ -270,7 +458,7 @@ html, body {
 
 .transition {
   color: var(--muted-ink);
-  background: var(--muted-surface);
+  background: var(--surface);
   box-shadow: none;
   text-shadow: none;
 }
@@ -293,11 +481,9 @@ html, body {
   border-inline-start-color: var(--accent);
 }
 
-.flux.current > .flux_header,
-.flux.not_read.current > .flux_header,
-.flux.favorite.current > .flux_header {
+:root.theme_chadashot .flux.current > .flux_header {
   margin-inline: 0;
-  background: var(--active-surface);
+  background: var(--selection);
 }
 
 .normal .flux_header {
@@ -367,6 +553,7 @@ html, body {
 }
 
 .flux_content .content {
+  background: var(--article-surface);
   color: var(--ink);
   font-family: var(--reading-font);
   font-size: 1.125rem;
@@ -375,15 +562,16 @@ html, body {
 }
 
 .flux_content .content h1.title {
-  font-family: var(--reading-font);
+  font-family: var(--ui-font);
   font-size: clamp(1.875rem, 3.4vw, 2.75rem);
-  font-weight: 400;
+  font-weight: 680;
   line-height: 1.1;
   letter-spacing: -.025em;
 }
 
 .flux_content .content .subtitle,
 .flux_content .content .website {
+  color: var(--muted-ink);
   font-family: system-ui, sans-serif;
   font-size: .8125rem;
 }
@@ -404,11 +592,11 @@ body.formLogin {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 20px;
-  box-shadow: 0 24px 70px rgb(24 44 34 / .12);
+  box-shadow: 0 24px 70px rgb(0 0 0 / .12);
 }
 
 .formLogin main.prompt h1 {
-  font: 400 2rem var(--reading-font);
+  font: 400 2rem var(--serif-font);
 }
 
 .formLogin .prompt .form-group:has(> label[for="username"]),
@@ -493,6 +681,19 @@ body.formLogin {
 }
 
 @media (max-width: 840px) {
+  .header > .item.configure:has(.chadashot-appearance-button) {
+    width: 6.75rem;
+  }
+
+  .header .chadashot-appearance-button {
+    min-width: 38px;
+    justify-content: center;
+  }
+
+  .chadashot-appearance-label {
+    display: none;
+  }
+
   .chadashot-sidebar-resizer {
     inset-block: 40% auto;
     inset-inline-end: 0;

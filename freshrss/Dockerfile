@@ -35,6 +35,8 @@ ENV CRON_MIN=7,37
 
 COPY --from=extension-bundle --chown=root:www-data /extension-bundle/ extensions/
 COPY freshrss/theme/ p/themes/chadashot/
+COPY freshrss/layout/appearance.phtml app/layout/chadashot-appearance.phtml
+COPY freshrss/layout/assets.phtml app/layout/chadashot-assets.phtml
 COPY public/favicon-32.png p/themes/chadashot/favicon.png
 COPY public/apple-touch-icon.png p/themes/chadashot/apple-touch-icon.png
 COPY public/icon-512.png p/themes/chadashot/icon.png
@@ -60,10 +62,11 @@ RUN a2enconf -q chadashot-oidc \
         -e "s/'topline_thumbnail' => 'none'/'topline_thumbnail' => 'landscape'/" \
         -e "s/'topline_summary' => false/'topline_summary' => true/" config-user.default.php \
     && sed -i \
-        -e '/FreshRSS_View::headScript()/i\        <?php if (FreshRSS_Context::userConf()->theme === "chadashot") { FreshRSS_View::appendScript(Minz_Url::display("/themes/chadashot/sidebar.js?" . filemtime(PUBLIC_PATH . "/themes/chadashot/sidebar.js")), async: false); } ?>' \
+        -e '/FreshRSS_View::headScript()/i\        <?php require __DIR__ . "/chadashot-assets.phtml"; ?>' \
         -e '/\/themes\/icons\/favicon.svg/s|type="image/svg+xml"|type="image/png" sizes="32x32"|' \
         -e 's|/themes/icons/favicon.svg|/themes/chadashot/favicon.png|' \
         -e '/themes\/icons\/favicon-256.png/d' \
-        -e 's|/themes/icons/apple-touch-icon.png|/themes/chadashot/apple-touch-icon.png|' app/layout/layout.phtml
+        -e 's|/themes/icons/apple-touch-icon.png|/themes/chadashot/apple-touch-icon.png|' app/layout/layout.phtml \
+    && sed -i '/<nav class="item configure">/a\        <?php if (FreshRSS_Context::userConf()->theme === "chadashot") { require __DIR__ . "/chadashot-appearance.phtml"; } ?>' app/layout/header.phtml
 
 ENTRYPOINT ["/usr/local/bin/chadashot-start"]

@@ -1,0 +1,10 @@
+<?php
+declare(strict_types=1);
+
+if (FreshRSS_Context::userConf()->theme === 'chadashot') {
+	$appearancePath = '/themes/chadashot/appearance.js';
+	$sidebarPath = '/themes/chadashot/sidebar.js';
+	// Apply saved appearance preferences before the reader is rendered.
+	FreshRSS_View::appendScript(Minz_Url::display($appearancePath . '?' . filemtime(PUBLIC_PATH . $appearancePath)), defer: false, async: false);
+	FreshRSS_View::appendScript(Minz_Url::display($sidebarPath . '?' . filemtime(PUBLIC_PATH . $sidebarPath)), async: false);
+}

@@ -4,8 +4,8 @@
   "start_url": "../i/",
   "scope": "../",
   "display": "standalone",
-  "background_color": "#f6f8f5",
-  "theme_color": "#39735d",
+  "background_color": "#f8f8f9",
+  "theme_color": "#285eaa",
   "icons": [
     {"src": "chadashot/icon.png", "type": "image/png", "sizes": "512x512"},
     {"src": "chadashot/icon-maskable.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable"}
