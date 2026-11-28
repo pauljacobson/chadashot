@@ -75,6 +75,17 @@ The image checks for due feeds at minutes `7` and `37` each hour. Set `CRON_MIN`
 
 In staging, use **Subscription management → Import / export** to load an OPML file from your current feed provider. OPML carries subscriptions and categories. A provider export is a separate step if you need to preserve saved articles or reading state. Chadashot's existing passkeys, offline data, and Readwise settings require separate cutover decisions.
 
+#### Extensions
+
+The staging image includes 11 extensions from [pinned upstream revisions](freshrss/Dockerfile). Open **Settings → Extensions** to enable or configure them. FreshRSS stores your choices on the data volume.
+
+- Colorful List, Quick Collapse, ReadingTime, Title-Wrap, YouTube Video Feed, and Mark Previous As Read work with the existing reader settings.
+- Form Captcha requires a provider, site key, and secret key. Select the forms to protect after you have the keys.
+- Readable requires a Readability, Mercury, or FiveFilters service. Select the feeds that can send article URLs to it.
+- Image Cache requires an external image cache. The extension defaults to `wsrv.nl` and sends image URLs to the selected cache.
+- Daily Digest requires an OpenAI-compatible endpoint, API key, and model. It sends article titles and excerpts to that endpoint.
+- Extension Manager runs in queue mode. To install or update extensions on Railway, review and pin the source in the Dockerfile, then rebuild the image.
+
 The sources for this image are this repository's [`freshrss/`](freshrss/) directory and the pinned [FreshRSS release](https://github.com/FreshRSS/FreshRSS/tree/1.31.0). Follow the source access requirements in [LICENSE](LICENSE) when making the service available to others.
 
 ## PWA update delivery

@@ -286,6 +286,16 @@ html, body {
   border-radius: 6px;
 }
 
+/* ReadingTime adds a separate list item. Keep it in the row with the article metadata. */
+.normal .flux .flux_header > .item.date {
+  grid-area: reading-time;
+  align-self: center;
+  box-sizing: border-box;
+  padding-inline-end: .4rem;
+  color: var(--muted-ink);
+  font-size: .75rem;
+}
+
 .normal .flux_header .read {
   position: relative;
 }
@@ -383,10 +393,10 @@ body.formLogin {
   .normal .flux_header {
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr) repeat(4, auto);
+    grid-template-columns: auto auto minmax(0, 1fr) repeat(5, auto);
     grid-template-areas:
-      "read star website thumbnail labels share link"
-      "read star content thumbnail labels share link";
+      "read star website thumbnail reading-time labels share link"
+      "read star content thumbnail reading-time labels share link";
     grid-template-rows: auto 1fr;
     padding-block: 10px;
   }
@@ -453,5 +463,12 @@ body.formLogin {
   .normal .flux .flux_header {
     box-sizing: border-box;
     padding-inline: 10px;
+  }
+
+  .normal .flux .flux_header.has-thumbnail.has-summary:has(> .item.date) {
+    grid-template-columns: auto minmax(0, 1fr) repeat(6, auto);
+    grid-template-areas:
+      "website website manage-read manage-bookmark manage-share manage-labels reading-time link"
+      "thumbnail content content content content content content content";
   }
 }
